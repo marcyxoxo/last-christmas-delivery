@@ -13,6 +13,8 @@ A 1 min 55 s animated Christmas short, built by Claude in Blender. There is no h
 | ![Workshop](media/workshop.jpg) | ![Avalanche hits the train](media/crash.jpg) | ![The engine goes through the ice](media/ice.jpg) |
 | ![Whale at the window](media/whale.jpg) | ![Flying over the clouds](media/aurora.jpg) | ![The child sees the present](media/gasp.jpg) |
 
+[See every second of the film on one page](media/contact_sheet.jpg)
+
 ## The numbers
 
 | | |
