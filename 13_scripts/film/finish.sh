@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# finish.sh : waits for the master frames, fills gaps, cuts the film, then makes sheets, stills and editable shot files
+P="$(cd "$(dirname "$0")/../.." && pwd)"; cd "$P"; F=12_final_renders/frames; cnt(){ find $F -name '[0-9][0-9][0-9][0-9].jpg' | wc -l; }
+last=-1; idle=0; while [ "$(cnt)" -lt 2516 ] && [ $idle -lt 40 ]; do n=$(cnt); [ "$n" = "$last" ] && idle=$((idle+1)) || idle=0; last=$n; sleep 60; done
+for i in 1 2; do [ "$(cnt)" -lt 2516 ] && bash 13_scripts/film/all.sh final 100 12 > 11_preview_renders/_fill.txt 2>&1; done
+echo "frames $(cnt)"; python 13_scripts/film/cut.py final 2>&1 | tail -1; python 13_scripts/film/cut.py sheet final 1 2>&1 | tail -1; cp 11_preview_renders/final_contact.jpg 12_final_renders/contact_sheet.jpg
+mkdir -p 12_final_renders/stills; for q in S01:80 S02:58 S04:14 S06:58 S08:84 S09:24 S10:94 S11:59 C1:24 C2:24 C3:56 C5:28 C6:22 C7:46 C8:44 C8:110 S15:44 S17:30 S18:72 S18:106 S19:34 S20:40 S22:42 S23:30 S24:40 S25:60 S26:40 S27:50 S29:60 S30:62 S31:118; do s=${q%%:*}; cp "$F/$s/$(printf %04d ${q#*:}).jpg" "12_final_renders/stills/${s}_${q#*:}.jpg"; done
+for w in pip conductor captain sailor_a sailor_b courier child; do python 13_scripts/run.py gpu --max 600 -- -P 13_scripts/chars/sheets.py -- $w > 11_preview_renders/_sheet_$w.txt 2>&1; done; ls 01_characters/design_sheets/*turnaround.png | wc -l
+for s in $(python -c "import json;print(' '.join(s['id'] for s in json.load(open('10_audio/cues.json',encoding='utf8'))['shots']))"); do python 13_scripts/run.py cpu --max 300 -- -P 13_scripts/film/make.py -- final $s none 100 12 save > /dev/null 2>&1; done; rm -f 09_cameras/shots/*.blend1; echo "blends $(ls 09_cameras/shots/*.blend | wc -l)"; grep -hE "Error|Traceback" 11_preview_renders/_sheet_*.txt 11_preview_renders/_fill.txt 2>/dev/null | sort | uniq -c | head -5

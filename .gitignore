@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.locks/
+downloads/
+0[1-8]_*/
+1[1-2]_*/
+10_audio/*.wav
+10_audio/cache/
+10_audio/stems/
+voiceover/
